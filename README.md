@@ -1,120 +1,36 @@
 # database_programming_assignment1_32967-2025_Jessie
 # CTEs &amp; SQL Window Functions Project 
--- This code is to use the database created
-use school;
+Business Scenario - Student Information System
 
-drop table Students;
+--Descriptive Analysis 
 
- -- The creation of the table Students and its colomns
-Create table Students(
-	Student_ID INT primary key,
-    First_name VARCHAR(20) NOT NULL,
-    Last_name VARCHAR(20) NOT NULL,
-    Department VARCHAR(20) NOT NULL,
-    Level_year VARCHAR(20) NOT NULL);
+The Student Information System database was analyzed using Common Table Expressions (CTEs) and SQL Window Functions to evaluate student academic performance. The Simple CTE identified students who scored above 80, indicating high-performing students. The Multiple CTE calculated each student's average grade and filtered those whose average exceeded 80. The Recursive CTE demonstrated how recursive queries can generate sequential values, which can be applied to academic calendars or semester schedules.
 
--- Inserting values into the table
-INSERT INTO Students VALUES (1,'John','Smith','Computer Science',1);
-INSERT INTO Students VALUES (2,'Mary','Jones','Computer Science',2);
-INSERT INTO Students VALUES (3,'David','Brown','Business',1);
-INSERT INTO Students VALUES (4,'Sarah','Wilson','Business',3);
-INSERT INTO Students VALUES (5,'James','Taylor','Engineering',2);
+The CTE with Aggregation calculated the average grade for each department, allowing comparison of departmental academic performance. The CTE combined with JOIN operations generated a comprehensive academic report by linking students, courses, and enrollment records.
 
--- The creation of the table Course and its colomns
-Create table Courses(
-	Course_ID INT primary key,
-    Course_name VARCHAR(20) NOT NULL,
-    Credit_number VARCHAR(20) NOT NULL);
-  
--- Inserting values into the table
-INSERT INTO Courses VALUES (101,'Database Systems',3);
-INSERT INTO Courses VALUES (102,'Programming',4);
-INSERT INTO Courses VALUES (103,'Accounting',3);
-INSERT INTO Courses VALUES (104,'Networks',3);
-    
--- The creation of the table Enrollment and its colomns
-Create table Enrollments(
-	Enrollment_ID INT primary key,
-    Student_ID INT ,
-    Course_ID INT,
-    Semester VARCHAR(20) NOT NULL,
-    Grade VARCHAR(20) NOT NULL);
-    
--- Inserting values into the table
-INSERT INTO Enrollments VALUES (1,1,101,'2026A',78);
-INSERT INTO Enrollments VALUES (2,1,102,'2026A',85);
-INSERT INTO Enrollments VALUES (3,2,101,'2026A',92);
-INSERT INTO Enrollments VALUES (4,2,104,'2026A',88);
-INSERT INTO Enrollments VALUES (5,3,103,'2026A',70);
-INSERT INTO Enrollments VALUES (6,4,103,'2026A',95);
-INSERT INTO Enrollments VALUES (7,5,102,'2026A',81);
-INSERT INTO Enrollments VALUES (8,5,104,'2026A',76);
+Window Functions provided additional insights into student performance. Ranking functions (`ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`, and `PERCENT_RANK()`) ranked students according to their grades. Aggregate window functions (`SUM() OVER()`, `AVG() OVER()`, `MIN() OVER()`, and `MAX() OVER()`) displayed overall academic statistics without grouping the records. The `LAG()` function compared each student's grade with the previous grade in ascending order, while `NTILE(4)` divided students into four performance categories based on their grades.
+
+Overall, the analysis showed that several students consistently achieved grades above 80, while the department averages indicated differences in academic performance across departments.
 
 
 
+-- Diagnostic Analysis 
 
--- Simple CTE
--- This is allows for sutudents with grades above 80 to be displayed
-WITH HighScores AS (
-    SELECT student_id, grade
-    FROM Enrollments
-    WHERE grade > 80)
-SELECT * FROM HighScores;
+The results indicate that students with consistently high grades performed well across multiple courses, resulting in higher average scores and better rankings. Departmental averages differed because each department contained students with varying academic performance levels and different course enrollments.
 
--- Multiple CTE
-WITH StudentGrades AS (
-SELECT student_id,
-AVG(grade) AvgGrade
-FROM Enrollments
-GROUP BY student_id),
+The use of Common Table Expressions simplified complex SQL queries by dividing them into logical sections, making the code easier to understand and maintain. Window Functions enabled detailed analytical reporting without losing individual student records, allowing comparisons between students while still displaying overall statistics.
 
-TopStudents AS (
-SELECT * FROM StudentGrades
-WHERE AvgGrade > 80)
-
-SELECT * FROM TopStudents;
-
--- Recursive CTE
--- Demonstrates recursive processing useful for generating academic weeks or semester schedules.
-WITH Numbers (num) AS (
-SELECT 1 FROM dual
-UNION ALL
-
-SELECT num+1
-FROM Numbers
-WHERE num < 5)
-
-SELECT * FROM Numbers;
-
--- CTE with Aggregation
-WITH DepartmentAverage AS (
-SELECT s.department,
-AVG(e.grade) AverageGrade
-
-FROM Students s
-JOIN Enrollments e
-ON s.student_id=e.student_id
-GROUP BY s.department)
-
-SELECT * FROM DepartmentAverage;
+These techniques demonstrated how relational databases can efficiently analyze academic performance, identify high-achieving students, and evaluate departmental results.
 
 
--- CTE with JOIN
--- Produces a complete academic report for every student.
-WITH StudentCourses AS (
-SELECT
-s.first_name,
-c.course_name,
-e.grade
 
-FROM Students s
+-- Prescriptive Analysis 
 
-JOIN Enrollments e
-ON s.student_id=e.student_id
+Based on the analysis, the institution should recognize and reward high-performing students through scholarships, academic awards, or mentoring opportunities. Students whose grades fall below the departmental average should receive additional academic support such as tutoring, counseling, or remedial classes.
 
-JOIN Courses c
-ON e.course_id=c.course_id)
+Department administrators should regularly monitor average grades to identify departments or courses that require curriculum improvements or additional instructional resources. The university should continue using SQL analytical features such as CTEs and Window Functions to automate academic reporting, monitor student performance throughout each semester, and support evidence-based decision-making.
 
-SELECT * FROM StudentCourses;
+By implementing these recommendations, the institution can improve student success, enhance academic quality, and make better use of its student information system for ongoing performance evaluation.
+
 
 
